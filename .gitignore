@@ -1,85 +1,98 @@
+# === OS ===
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# === IDEs ===
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# === Node / JavaScript / TypeScript ===
 node_modules/
-.next/
 dist/
 build/
-out/
+.next/
+.nuxt/
+.output/
+*.tsbuildinfo
+.eslintcache
 
-# Java / Gradle
+# === Python ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+*.cover
+
+# === Java / Kotlin / JVM ===
 target/
-.gradle/
 *.class
 *.jar
 *.war
+*.ear
+.gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
+# === Go ===
+*.exe
+*.dll
 *.so
-.venv/
-venv/
-.pytest_cache/
-.ruff_cache/
-*.egg-info/
-dist/
-.mypy_cache/
+*.dylib
+vendor/
 
-# Environment files — NEVER commit these
+# === Rust ===
+target/
+Cargo.lock
+*.rlib
+
+# === C / C++ ===
+*.o
+*.obj
+*.a
+*.lib
+*.out
+cmake-build-*/
+
+# === Swift ===
+.build/
+Packages/
+xcuserdata/
+*.xcodeproj/xcuserdata/
+DerivedData/
+.swiftpm/
+
+# === Environment & Secrets ===
 .env
-.env.local
-.env.*.local
-.env.development
-.env.staging
-.env.production
-**/src/main/resources/application-local.yaml
-**/src/main/resources/application-local.properties
-
-# Terraform
-**/.terraform/
-*.tfstate
-*.tfstate.backup
-*.tfplan
-.terraform.lock.hcl
-# Keep .terraform.lock.hcl in version control for providers
-!**/.terraform.lock.hcl
-
-# IDE
-.idea/
-*.iml
-.DS_Store
-*.swp
-*.swo
-.vscode/launch.json
-
-# Secrets (should never exist, but belt-and-suspenders)
+.env.*
+!.env.example
 *.pem
 *.key
-*.p12
-*.pfx
-*credentials*
-*secret*
-!*.instructions.md
-!**/*-secrets-example*
 
-# Test artifacts
-coverage/
-*.lcov
-test-results/
-playwright-report/
-detox-artifacts/
-artifacts/
+# === Terraform ===
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
 
-# Logs
+# === Logs ===
 *.log
 logs/
 
-# Mobile
-apps/mobile/.expo/
-apps/mobile/ios/Pods/
-apps/mobile/android/.gradle/
-apps/mobile/android/build/
-
-# Docker
-docker/volumes/
+# === Test / Coverage ===
+coverage/
+*.lcov

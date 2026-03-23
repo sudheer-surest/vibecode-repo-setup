@@ -1,127 +1,110 @@
-# SaaS Platform
+# Copilot Scaffold
 
-Production-grade, multi-tenant SaaS platform with web, mobile, and AI/LLM capabilities.
+A **stack-agnostic scaffold** for GitHub Copilot-assisted development. Provides coding standards, specialized agents, and reusable prompts that work with any tech stack.
+
+Clone → customize to your stack → delete what you don't need.
 
 ## Quick Start
 
-```bash
-# Clone and setup
-git clone <repo-url>
-cd vibecode-repo-setup
-chmod +x scripts/setup.sh
-./scripts/setup.sh
-```
+1. **Clone** this repo into your project (or copy `.github/` into an existing repo)
+2. **Keep** the language instructions that match your stack, delete the rest
+3. **Customize** `.github/copilot-instructions.md` with project-specific context
+4. **Use agents** via `@agent-name` in Copilot Chat
+5. **Use prompts** via the prompt picker in Copilot Chat
 
-## Monorepo Structure
+## Repository Structure
 
 ```
-apps/
-  web/                → Next.js 14 (App Router) — primary web app
-  mobile/             → React Native 0.74 + Expo SDK 51
-  admin/              → Internal admin dashboard
-services/
-  api-gateway/        → Spring Cloud Gateway — single entry point
-  auth-service/       → Identity, JWT, AWS Cognito integration
-  user-service/       → User & tenant management
-  llm-service/        → AI features (FastAPI + LangChain)
-  billing-service/    → Subscriptions (Stripe)
-  notification-service/ → Email/push/in-app (SES + SNS)
-packages/
-  shared-types/       → TypeScript types (isomorphic)
-  ui-components/      → Shared React component library
-  shared-utils/       → Shared utilities
-infra/                → Terraform 1.8+ (AWS)
-docs/                 → ADRs, diagrams, API specs, runbooks
+.github/
+├── copilot-instructions.md       # Repo-wide Copilot context (auto-injected)
+├── instructions/                  # Auto-applied coding standards by file type
+│   ├── python.instructions.md     # Python (*.py)
+│   ├── typescript.instructions.md # TypeScript/JavaScript (*.ts, *.tsx, *.js, *.jsx)
+│   ├── java.instructions.md       # Java/Kotlin (*.java, *.kt)
+│   ├── go.instructions.md         # Go (*.go)
+│   ├── rust.instructions.md       # Rust (*.rs)
+│   ├── swift.instructions.md      # Swift (*.swift)
+│   ├── testing.instructions.md    # Universal testing standards
+│   ├── security.instructions.md   # OWASP security enforcement
+│   ├── commit-pr.instructions.md  # Git & PR standards
+│   └── documentation.instructions.md
+├── agents/                        # Specialized AI agents
+│   ├── planner.agent.md           # Feature decomposition
+│   ├── architect.agent.md         # System design & ADRs
+│   ├── tdd.agent.md               # Test-Driven Development
+│   ├── researcher.agent.md        # Codebase exploration
+│   ├── reviewer.agent.md          # Code review
+│   ├── security.agent.md          # Security scanning
+│   ├── refactor.agent.md          # Code cleanup
+│   └── docs.agent.md              # Documentation
+└── prompts/                       # Reusable prompt templates
+    ├── plan.prompt.md             # Feature planning
+    ├── implement.prompt.md        # Implementation workflow
+    ├── test.prompt.md             # Test generation
+    ├── review.prompt.md           # Code review
+    ├── debug.prompt.md            # Debugging
+    ├── refactor.prompt.md         # Refactoring
+    ├── research.prompt.md         # Technical research
+    ├── optimize.prompt.md         # Performance
+    ├── document.prompt.md         # Documentation
+    ├── threat-model.prompt.md     # STRIDE threat modeling
+    └── adr.prompt.md              # Architecture Decision Records
+docs/
+├── adr/                           # Architecture Decision Records
+└── diagrams/                      # Mermaid diagrams
 ```
 
-## Tech Stack
+## How It Works
 
-| Area | Technology |
-|------|-----------|
-| Backend | Java 21, Spring Boot 3.3 |
-| Frontend | Next.js 14, TypeScript, TailwindCSS, shadcn/ui |
-| Mobile | React Native 0.74, Expo SDK 51, Detox |
-| AI/LLM | Python 3.12, FastAPI, LangChain/LangGraph |
-| Database | PostgreSQL 16 (RDS Aurora Serverless v2) |
-| Cache | Redis 7 (ElastiCache) |
-| Auth | AWS Cognito + Spring Security |
-| Messaging | AWS SQS + SNS |
-| IaC | Terraform 1.8+, AWS |
-| CI/CD | GitHub Actions |
+### Instructions (auto-applied)
+Files in `.github/instructions/` use `applyTo` frontmatter to activate automatically when Copilot works on matching files. No manual invocation needed.
 
-## Development
+### Agents
+Invoke via `@agent-name` in Copilot Chat:
+| Agent | Purpose |
+|-------|---------|
+| `@planner` | Decompose features into epics, stories, tasks |
+| `@architect` | System design, C4 diagrams, ADRs |
+| `@tdd` | Test-Driven Development (Red → Green → Refactor) |
+| `@researcher` | Research-first codebase exploration |
+| `@reviewer` | Code review with severity ratings |
+| `@security` | OWASP vulnerability scanning and fixing |
+| `@refactor` | Dead code removal, complexity reduction |
+| `@docs` | Documentation generation |
 
-```bash
-# Start local infrastructure (Docker)
-docker compose -f docker/docker-compose.local.yml up -d
+### Prompts
+Select from the prompt picker in Copilot Chat:
+| Prompt | Use Case |
+|--------|----------|
+| `plan` | Feature planning & decomposition |
+| `implement` | Guided implementation |
+| `test` | Test generation (unit, integration, e2e) |
+| `review` | Structured code review |
+| `debug` | Systematic debugging |
+| `refactor` | Code improvement |
+| `research` | Technical exploration |
+| `optimize` | Performance optimization |
+| `document` | Documentation generation |
+| `threat-model` | STRIDE threat modeling |
+| `adr` | Architecture Decision Records |
 
-# Run a Java service
-cd services/user-service
-./gradlew bootRun
+## Customization
 
-# Run the web app
-cd apps/web
-npm run dev
+### Adding a new language
+1. Create `.github/instructions/<language>.instructions.md`
+2. Add `applyTo` frontmatter with glob patterns for that language's file extensions
+3. Add language-specific standards, patterns, and anti-patterns
 
-# Run the mobile app
-cd apps/mobile
-npx expo start
+### Adding a new agent
+1. Create `.github/agents/<name>.agent.md`
+2. Define `name`, `description`, and `tools` in frontmatter
+3. Write the system prompt with responsibilities, workflows, and output formats
 
-# Run all Java tests
-./gradlew test
+### Adding a new prompt
+1. Create `.github/prompts/<name>.prompt.md`
+2. Optionally add frontmatter with `description` and `mode`
+3. Write the prompt template with variables using `${input:variableName}`
 
-# Run integration tests
-./gradlew integrationTest
-```
+## License
 
-## GitHub Copilot Integration
-
-This repo is fully configured for AI-assisted development. Key files:
-
-| File | Purpose |
-|------|---------|
-| `.github/copilot-instructions.md` | Repo-level context for all Copilot chats |
-| `.github/instructions/*.instructions.md` | Language/layer-specific coding standards |
-| `.github/agents/*.agent.md` | Specialized agents (planner, architect, tdd, security, infra, llm-dev) |
-| `.github/prompts/*.prompt.md` | Reusable prompt templates |
-| `.vscode/mcp.json` | MCP server configuration (GitHub, Jira, Playwright, etc.) |
-
-### Key Agents
-- `@planner` — Feature decomposition, backlog generation
-- `@architect` — System design, ADRs, Mermaid diagrams
-- `@tdd` — Test-driven development enforcement
-- `@security` — OWASP security review and fixes
-- `@infra` — Terraform generation and IaC review
-- `@llm-dev` — LangChain agent and prompt engineering
-
-### Key Prompts (in `.github/prompts/`)
-- `feature-breakdown` — PRD → epics → stories
-- `tdd-feature` — TDD implementation workflow
-- `security-review` — OWASP Top 10 audit
-- `api-contract` — OpenAPI spec generation
-- `infra-gen` — Terraform module generation
-- `threat-model` — STRIDE threat modeling
-
-## Contributing
-
-1. Create a branch: `feature/PROJ-NNN-description`
-2. Write failing tests first (TDD)
-3. Implement minimum code to pass tests
-4. Ensure all CI checks pass
-5. PR title must start with Jira ticket: `PROJ-123: Description`
-6. Get at least 1 approval
-
-See `.github/instructions/commit-pr.instructions.md` for full guidelines.
-
-## Security
-
-- Report security vulnerabilities via private disclosure to `security@example.com`
-- See `.github/instructions/security.instructions.md` for security standards
-- Scheduled security scans run every Monday (`security-scan.yml`)
-
-## Documentation
-
-- **ADRs**: `/docs/adr/` — architectural decisions
-- **API Specs**: `/docs/api/` — OpenAPI 3.1 specs
-- **Diagrams**: `/docs/diagrams/` — C4 and sequence diagrams
-- **Runbooks**: `/docs/runbooks/` — operational procedures
+MIT

@@ -1,132 +1,143 @@
-# SaaS Platform — GitHub Copilot Repository Instructions
+# Copilot Scaffold — Repository Instructions
 
-> This file is automatically injected into every Copilot chat in this repository.
-> It defines the project context, tech stack, and non-negotiable standards.
-
----
-
-## Project Overview
-
-Production-grade, multi-tenant SaaS platform with web, mobile, and AI/LLM capabilities.
-Built as a monorepo with Turborepo. All services are independently deployable.
+> Injected into every Copilot chat in this repository.
+> Defines universal coding standards, quality gates, and development principles.
+> Clone this repo, customize to your stack, delete what you don't need.
 
 ---
 
-## Monorepo Structure
+## What This Repo Is
+
+A **stack-agnostic scaffold** for GitHub Copilot-assisted development.
+Language-specific standards auto-activate via `applyTo` glob patterns in `.github/instructions/`.
+Specialized agents and reusable prompts work with any tech stack.
+
+## Repository Structure
 
 ```
-apps/
-  web/                → Next.js 14 (App Router), TypeScript, TailwindCSS, shadcn/ui
-  mobile/             → React Native 0.74, Expo SDK 51, TypeScript
-  admin/              → Next.js 14, TypeScript (internal admin dashboard)
-services/
-  api-gateway/        → Java 21, Spring Boot 3.3, Spring Cloud Gateway
-  auth-service/       → Java 21, Spring Boot 3.3, Spring Security, AWS Cognito
-  user-service/       → Java 21, Spring Boot 3.3, PostgreSQL, Flyway
-  llm-service/        → Python 3.12, FastAPI, LangChain/LangGraph
-  billing-service/    → Java 21, Spring Boot 3.3, Stripe SDK
-  notification-service/ → Java 21, Spring Boot 3.3, AWS SES/SQS/SNS
-packages/
-  shared-types/       → TypeScript shared types and interfaces
-  ui-components/      → Shared React component library (Storybook)
-  shared-utils/       → Shared utility functions (isomorphic)
-infra/                → Terraform 1.8+, AWS (ECS Fargate, RDS Aurora, ElastiCache)
-docs/                 → ADRs, Mermaid diagrams, OpenAPI specs, runbooks
+.github/
+  copilot-instructions.md          → This file (repo-wide Copilot context)
+  instructions/                     → Language & domain coding standards (auto-applied)
+    python.instructions.md          → Python (applyTo: **/*.py)
+    typescript.instructions.md      → TypeScript/JavaScript (applyTo: **/*.{ts,tsx,js,jsx})
+    java.instructions.md            → Java/Kotlin (applyTo: **/*.{java,kt})
+    go.instructions.md              → Go (applyTo: **/*.go)
+    rust.instructions.md            → Rust (applyTo: **/*.rs)
+    swift.instructions.md           → Swift (applyTo: **/*.swift)
+    testing.instructions.md         → Universal testing standards
+    security.instructions.md        → OWASP security enforcement
+    commit-pr.instructions.md       → Git workflow & PR standards
+    documentation.instructions.md   → Documentation standards
+  agents/                           → Specialized AI agents
+    planner.agent.md                → Feature decomposition & backlog creation
+    architect.agent.md              → System design, diagrams, ADRs
+    tdd.agent.md                    → Test-Driven Development
+    researcher.agent.md             → Codebase exploration & research
+    reviewer.agent.md               → Code review with severity ratings
+    security.agent.md               → OWASP vulnerability scanning & fixing
+    refactor.agent.md               → Dead code removal, complexity reduction
+    docs.agent.md                   → Documentation generation
+  prompts/                          → Reusable prompt templates
+    plan.prompt.md                  → Feature planning & decomposition
+    implement.prompt.md             → Implementation workflow
+    test.prompt.md                  → Test generation
+    review.prompt.md                → Code review
+    debug.prompt.md                 → Systematic debugging
+    refactor.prompt.md              → Refactoring workflow
+    research.prompt.md              → Technical research
+    optimize.prompt.md              → Performance optimization
+    document.prompt.md              → Documentation generation
+    threat-model.prompt.md          → STRIDE threat modeling
+    adr.prompt.md                   → Architecture Decision Records
+docs/
+  adr/                              → Architecture Decision Records
+  diagrams/                         → System diagrams (Mermaid)
 ```
 
 ---
 
-## Tech Stack Reference
+## Universal Standards (All Languages)
 
-| Layer | Technology |
-|---|---|
-| Language | Java 21, Python 3.12, TypeScript 5, Node.js 20 LTS |
-| Backend | Spring Boot 3.3, FastAPI 0.110+ |
-| Frontend | Next.js 14 (App Router), React 18, TailwindCSS 3, shadcn/ui |
-| Mobile | React Native 0.74, Expo SDK 51 |
-| Database | PostgreSQL 16 (RDS Aurora Serverless v2), Redis 7 (ElastiCache) |
-| Auth | AWS Cognito + Spring Security OAuth2 Resource Server |
-| Messaging | AWS SQS (point-to-point), AWS SNS (fan-out/notifications) |
-| LLM | LangChain 0.2+, LangGraph, OpenAI GPT-4o / Anthropic Claude |
-| IaC | Terraform 1.8+, AWS provider 5.x |
-| Containers | Docker, AWS ECS Fargate, Amazon ECR |
-| CI/CD | GitHub Actions |
-| Observability | OpenTelemetry, AWS CloudWatch, Datadog |
-
----
-
-## Non-Negotiable Standards
-
-### Security (OWASP Top 10 — always enforce)
-- Zero hardcoded secrets — always use AWS Secrets Manager or environment variables
-- All user input must be validated and sanitized at service boundaries
-- SQL queries via JPA/JPQL only — no raw string concatenation
-- All API endpoints require authentication unless explicitly marked `@PermitAll`
-- Sensitive data (PII, tokens) must be masked in logs
-- No `console.log` of request bodies or auth tokens in any environment
+### Security (OWASP Top 10 — always enforced)
+- Zero hardcoded secrets — use environment variables or a secret manager
+- All user input validated and sanitized at system boundaries
+- SQL/NoSQL queries use parameterized queries only — no string concatenation
+- API endpoints require authentication unless explicitly opted out with justification
+- Sensitive data (PII, tokens, passwords) never appears in logs
+- Dependencies scanned for known CVEs; pin versions in production
 
 ### Code Quality
-- TypeScript: strict mode enabled, zero `any` without `// reason: ...` comment
-- Java: no field injection (`@Autowired`); always constructor injection
-- Python: type hints required on all public functions; Pydantic models for all I/O
-- All code must pass linting before PR: ESLint/Prettier (TS), Checkstyle/Spotless (Java), Ruff (Python)
-- Max function length: 50 lines (Java/Python), 40 lines (TypeScript components)
-- Cyclomatic complexity max: 10
+- Max function length: 50 lines — extract helpers for longer logic
+- Cyclomatic complexity max: 10 per function
+- All code must pass linting before commit
+- Prefer immutability — create new objects, don't mutate existing ones
+- Many small files > few large files (200–400 lines typical, 800 max)
+- Handle errors explicitly — never silently swallow exceptions
+- Validate all inputs at system boundaries — never trust external data
+- Fail fast with clear, actionable error messages
 
-### Testing (TDD — tests before implementation)
-- Write the failing test FIRST, then implement the minimum code to pass
-- Unit test coverage gates: 80% line coverage, 70% branch coverage
-- Every API endpoint needs integration test with Testcontainers
-- Every async flow needs a contract test (Pact)
-- Mobile: Detox E2E for all critical user flows
+### Testing
+- Write the failing test FIRST, then implement minimum code to pass (TDD)
+- Unit test coverage gates: ≥80% line coverage, ≥70% branch coverage
+- Every API endpoint needs an integration test
+- Co-locate tests with source files
+- Test names describe behavior: `should_returnError_when_inputInvalid`
 
 ### Architecture
-- Hexagonal architecture for all backend Java services (ports & adapters)
+- Clean architecture / hexagonal patterns for backend services
 - Feature-based folder structure for frontend apps
-- Co-locate tests with source files (e.g., `UserService.ts` and `UserService.test.ts`)
-- Multi-tenancy: tenant isolation at DB (row-level security), API (JWT claims), and storage (S3 prefix)
-
-### Multi-tenancy
-- Every DB query must include `tenant_id` WHERE clause
-- Tenant context extracted from JWT `tenantId` claim, stored in `TenantContext` thread-local (Java)
-- Never expose cross-tenant data — always validate ownership before returning data
+- Separate domain logic from infrastructure concerns
+- Design for testability — inject dependencies, don't hardcode them
+- API-first: define contract (OpenAPI, GraphQL schema) before implementation
 
 ### Observability
-- Structured JSON logs only (no unstructured strings)
-- Every log entry must include: `traceId`, `spanId`, `tenantId`, `userId` where available
-- Use `log.info/warn/error` with structured fields — never string interpolation in log statements
-- OpenTelemetry instrumentation on all service entry/exit points
-
-### API Design
-- OpenAPI 3.1 spec defined FIRST, then implementation
-- RESTful conventions: nouns in paths, HTTP verbs for actions, 200/201/204/400/401/403/404/422/500
-- Pagination: cursor-based for large collections, max page size 100
-- Versioning: URL path (`/api/v1/...`), never break v1 without migration guide
+- Structured JSON logs only (no unstructured print statements)
+- Include correlation IDs in log entries where available
+- Standard log levels: `debug`, `info`, `warn`, `error`
 
 ### Git & PRs
-- Branches: `feature/PROJ-NNN-short-description`, `fix/PROJ-NNN-description`, `release/vX.Y.Z`
-- PR title must start with Jira ticket: `PROJ-123: Add user authentication`
+- Branches: `feature/<ticket>-short-desc`, `fix/<ticket>-desc`
 - Conventional Commits: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`, `perf`, `ci`, `build`
 - Never commit directly to `main` or `release/*`
-- PR must have: passing CI, at least 1 approval, linked Jira ticket, updated CHANGELOG
+- PRs require: passing CI, ≥1 approval, CHANGELOG updated if user-facing
 
 ---
 
-## Architecture Patterns
+## Available Agents
 
-- **Backend**: Hexagonal (ports & adapters), CQRS for read-heavy domains, Saga for distributed transactions
-- **Frontend**: Feature-sliced design, React Query for server state, Zustand for client state
-- **Mobile**: Feature modules, React Query + MMKV for offline-first
-- **Events**: Domain events via SQS → SNS fan-out, event sourcing for audit-critical flows
-- **Security**: Zero-trust between services (mTLS via AWS App Mesh), JWT for external, IAM roles for internal
+| Agent | Purpose |
+|-------|---------|
+| `@planner` | Feature decomposition into epics, stories, tasks |
+| `@architect` | System design, C4 diagrams, ADRs, architecture reviews |
+| `@tdd` | Test-Driven Development (Red → Green → Refactor) |
+| `@researcher` | Research-first codebase exploration before changes |
+| `@reviewer` | Code review with confidence scores and severity ratings |
+| `@security` | OWASP Top 10 vulnerability scanning and fixing |
+| `@refactor` | Dead code removal, duplication cleanup, complexity reduction |
+| `@docs` | Documentation generation and sync |
+
+## Available Prompts
+
+| Prompt | Use Case |
+|--------|----------|
+| `plan` | Decompose features into epics, stories, tasks |
+| `implement` | Guided implementation workflow |
+| `test` | Generate tests (unit, integration, e2e) |
+| `review` | Structured code review with severity output |
+| `debug` | Systematic debugging and root-cause analysis |
+| `refactor` | Code improvement and cleanup |
+| `research` | Technical research and exploration |
+| `optimize` | Performance analysis and optimization |
+| `document` | Documentation generation |
+| `threat-model` | STRIDE threat modeling |
+| `adr` | Architecture Decision Records |
 
 ---
 
 ## Important File Locations
 
-- ADRs: `/docs/adr/` — record every significant technical decision
-- API Specs: `/docs/api/` — OpenAPI YAML files per service
-- Diagrams: `/docs/diagrams/` — C4 and sequence diagrams in Mermaid
-- Runbooks: `/docs/runbooks/` — operational procedures
-- IaC Modules: `/infra/modules/` — reusable Terraform modules
-- OPA Policies: `/infra/policies/` — infrastructure compliance policies
+- **Instructions**: `.github/instructions/` — coding standards per language (auto-applied)
+- **Agents**: `.github/agents/` — specialized AI development agents
+- **Prompts**: `.github/prompts/` — reusable workflow templates
+- **ADRs**: `docs/adr/` — architecture decision records
+- **Diagrams**: `docs/diagrams/` — C4 and sequence diagrams in Mermaid

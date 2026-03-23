@@ -1,83 +1,73 @@
 ---
-applyTo: "**/*.{java,ts,tsx,py,tf,yml,yaml,json,sh}"
+applyTo: "**/*.{java,kt,ts,tsx,js,jsx,py,go,rs,c,cpp,cc,h,hpp,swift,tf,yml,yaml,json,sh}"
 ---
 
 # Security Standards — OWASP Top 10 Enforcement
 
 ## Mandatory for ALL Code — Every Language
 
-### A01: Access Control
-- Every API endpoint authenticated by default — explicit opt-out required with comment justification
+### A01: Broken Access Control
+- Every API endpoint authenticated by default — explicit opt-out requires justification comment
 - Authorization check BEFORE data fetch — never fetch then filter
-- Multi-tenant: always validate `tenantId` ownership — never trust client-provided IDs
-- Only return the minimum data needed (principle of least privilege for responses)
-
-```java
-// ✅ CORRECT: authorize first, then fetch
-public User getUser(UserId userId, TenantId requesterTenantId) {
-    // tenantId in query prevents cross-tenant access at DB level
-    return userRepository.findByIdAndTenantId(userId, requesterTenantId)
-        .orElseThrow(() -> new AccessDeniedException("User not found"));
-}
-
-// ❌ WRONG: fetch then check (race condition + cross-tenant data exposure risk)
-public User getUser(UserId userId, TenantId requesterTenantId) {
-    var user = userRepository.findById(userId).orElseThrow();
-    if (!user.tenantId().equals(requesterTenantId)) throw new AccessDeniedException(...);
-    return user;
-}
-```
+- Only return the minimum data needed (principle of least privilege)
+- Use allowlists over denylists for permission checks
 
 ### A02: Cryptographic Failures
-- Never use MD5 or SHA-1 for password hashing — Cognito handles hashing (bcrypt/argon2)
+- Never use MD5 or SHA-1 for hashing — use bcrypt/argon2 for passwords, SHA-256+ for integrity
 - TLS 1.2 minimum for all connections; TLS 1.3 preferred
-- Encrypt sensitive data at rest: RDS encryption, S3 SSE-KMS, Secrets Manager
+- Encrypt sensitive data at rest
 - Never transmit secrets in URLs or query parameters
-- JWT signing: RSA-256 minimum — never HS256 with shared secret across services
+- JWT signing: RS256 or ES256 — never HS256 with shared secrets across services
 
 ### A03: Injection
+- **SQL**: Always use parameterized queries — never string concatenation
+- **XSS**: Escape all user content rendered in HTML; use framework auto-escaping
+- **Command**: Never pass user input to shell commands — use subprocess with argument lists
+- **Prompt**: Validate and sanitize user input before inserting into LLM prompts
+- **Log**: Never interpolate user data directly into log format strings
 
-**SQL Injection (Java)**
-```java
-// ✅ JPQL parameterized — never string concatenation
-@Query("SELECT u FROM User u WHERE u.email = :email AND u.tenantId = :tenantId")
-Optional<User> findByEmailAndTenantId(@Param("email") String email, @Param("tenantId") UUID tenantId);
+### A04: Insecure Design
+- Rate-limit all public-facing endpoints
+- Require re-authentication for sensitive operations (password change, delete account)
+- Validate business logic invariants server-side — never trust client-side validation alone
 
-// ❌ FORBIDDEN — raw string building
-String query = "SELECT * FROM users WHERE email = '" + email + "'"; // SQL injection!
-```
+### A05: Security Misconfiguration
+- Never expose stack traces or internal error details to clients
+- Disable debug endpoints in production
+- Set restrictive CORS policies (no wildcard `*` in production)
+- Add security headers: `Content-Security-Policy`, `X-Content-Type-Options`, `Strict-Transport-Security`
 
-**XSS (TypeScript/React)**
-```typescript
-// ✅ React auto-escapes JSX content
-return <div>{userInput}</div>; // Safe
+### A06: Vulnerable Components
+- Pin dependency versions in production
+- Run dependency audit regularly (`npm audit`, `pip audit`, `cargo audit`, `govulncheck`)
+- No dependencies from abandoned or untrusted sources
 
-// ❌ Never use dangerouslySetInnerHTML with unsanitized input
-return <div dangerouslySetInnerHTML={{ __html: userInput }} />; // XSS!
+### A07: Authentication Failures
+- Enforce strong session management — rotate session tokens on auth events
+- Set token expiry (short-lived access tokens, longer refresh tokens)
+- Never reveal whether a user exists via error messages (use generic auth failure messages)
 
-// If HTML rendering required — always sanitize first
-import DOMPurify from 'dompurify';
-return <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(userHtml) }} />;
-```
+### A08: Data Integrity Failures
+- Validate all deserialized data — never trust serialized input blindly
+- Never use `eval()`, `exec()`, or dynamic code execution on untrusted data
+- Verify checksums or signatures on critical data transfers
 
-**Command Injection (Python)**
-```python
-# ✅ Use subprocess with list args — never shell=True with user input
-subprocess.run(["convert", filename, output], capture_output=True)
+### A09: Logging & Monitoring Failures
+- Log all authentication events (login, logout, failure, lockout)
+- Never log PII, passwords, tokens, or secrets
+- Use structured logging with correlation IDs
+- Log at appropriate severity levels
 
-# ❌ NEVER — command injection
-subprocess.run(f"convert {filename} {output}", shell=True)  # inject via filename!
-```
+### A10: Server-Side Request Forgery (SSRF)
+- Validate and allowlist all outbound URLs constructed from user input
+- Block requests to internal/private network ranges from user-controlled URLs
+- Use URL parsing libraries to prevent bypass via encoding tricks
 
-**Prompt Injection (LLM Service)**
-```python
-# Always validate user input before inserting into prompts
-FORBIDDEN_PATTERNS = [
-    r"ignore previous instructions",
-    r"system:\s*you are",
-    r"forget all previous",
-]
-
+## Secret Management
+- Zero hardcoded secrets — always use environment variables or a secret manager
+- Never commit `.env` files, private keys, or API tokens
+- Use `.env.example` with placeholder values for documentation
+- Rotate secrets regularly; treat any leaked secret as compromised immediately
 def sanitize_user_message(message: str) -> str:
     for pattern in FORBIDDEN_PATTERNS:
         if re.search(pattern, message, re.IGNORECASE):

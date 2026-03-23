@@ -1,6 +1,6 @@
 ---
 name: threat-model
-description: Perform a STRIDE threat model for a feature or service and output findings with mitigations
+description: Perform a STRIDE threat model for a feature or service
 mode: ask
 ---
 
@@ -22,7 +22,6 @@ Search the codebase for relevant architecture context before starting.
 - Assets (what are we protecting?)
 
 ### 2. Data Flow Diagram
-Describe the data flow using this format (suitable for Mermaid diagram):
 ```
 [Actor] → [Entry Point] → [Service] → [Data Store]
                        ↓
@@ -36,8 +35,7 @@ For each component, analyze each threat category:
 #### S — Spoofing Identity
 | Threat | Likelihood | Impact | Mitigation |
 |--------|-----------|--------|------------|
-| Attacker impersonates a tenant by forging JWT | Medium | Critical | JWT signed with RS256; JWKS endpoint validated on each request |
-| ... | | | |
+| | | | |
 
 #### T — Tampering with Data
 | Threat | Likelihood | Impact | Mitigation |
@@ -68,29 +66,11 @@ For each component, analyze each threat category:
 
 | ID | Threat | Severity | Likelihood | Risk Score | Status | Mitigation |
 |----|--------|----------|-----------|------------|--------|------------|
-| T1 | | CRITICAL | HIGH | | Open | |
-| T2 | | HIGH | MEDIUM | | Mitigated | |
+| T1 | | CRITICAL/HIGH/MEDIUM/LOW | HIGH/MEDIUM/LOW | | Open/Mitigated | |
 
 Risk Score = Severity × Likelihood (use 1-3 scale)
 
-### 5. Security Requirements (for Implementation)
-Derived from threat model — these MUST be implemented:
-1. {Requirement from threat finding}
-2. {Requirement from threat finding}
-...
-
-### 6. Security Test Cases
-For each HIGH/CRITICAL threat, specify a test case:
-- **Test ID:** ST-01
-- **Threat:** T1
-- **Test:** Attempt to access tenant-B data using tenant-A JWT
-- **Expected:** 403 Forbidden, event logged
-
-### 7. Residual Risks
-Threats acknowledged and accepted (with justification):
-- {Threat}: Accepted because {reason}, monitored by {alert/metric}
-
-### 8. Recommendations
-- Immediate (block deployment): {list}
-- Short-term (next sprint): {list}
-- Long-term (backlog): {list}
+### 5. Security Requirements
+Derived from threat findings — these MUST be implemented:
+1. {Requirement}
+2. {Requirement}

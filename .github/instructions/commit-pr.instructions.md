@@ -1,18 +1,18 @@
 ---
-applyTo: "**/*.{java,ts,tsx,py,tf,yml,yaml,sh,md}"
+applyTo: "**/*"
 ---
 
 # Git, Commits & PR Standards
 
 ## Branch Naming
 ```
-feature/PROJ-123-add-user-authentication
-fix/PROJ-456-fix-token-expiry-bug
-chore/PROJ-789-update-dependencies
+feature/<ticket>-short-description
+fix/<ticket>-short-description
+chore/<ticket>-short-description
 release/v1.2.0
-hotfix/PROJ-999-critical-auth-bypass
+hotfix/<ticket>-critical-description
 ```
-- PROJ-NNN: always include Jira ticket ID
+- Include ticket/issue ID when available
 - kebab-case for descriptions
 - Never commit directly to `main` or `release/*`
 
@@ -22,12 +22,12 @@ hotfix/PROJ-999-critical-auth-bypass
 
 [optional body]
 
-[optional footer: BREAKING CHANGE, Closes PROJ-NNN]
+[optional footer: BREAKING CHANGE, Closes #NNN]
 ```
 
 ### Types
 | Type | When |
-|---|---|
+|------|------|
 | `feat` | New feature |
 | `fix` | Bug fix |
 | `test` | Adding/updating tests |
@@ -41,27 +41,25 @@ hotfix/PROJ-999-critical-auth-bypass
 
 ### Examples
 ```
-feat(auth): add TOTP MFA enrollment flow
+feat(auth): add TOTP multi-factor enrollment flow
 
-Implements RFC 6238 TOTP via AWS Cognito TOTP MFA.
-Includes QR code generation and verification endpoints.
+Implements RFC 6238 TOTP with QR code generation and verification.
 
-Closes PROJ-234
+Closes #234
 
 ---
 
-fix(user-service): prevent cross-tenant user enumeration
+fix(api): prevent unauthorized resource enumeration
 
-Query now always includes tenant_id predicate preventing
-potential data leak via timing attacks on user existence.
+Query now requires ownership check before returning data,
+preventing timing-based existence detection.
 
-Closes PROJ-456
-SECURITY: CVE exposure fixed
+Closes #456
 ```
 
 ## PR Requirements
-- Title: `PROJ-NNN: Brief description matching Jira ticket`
-- Must include: description of change, type of change, testing done, screenshots (UI changes)
+- Title: concise description matching the change intent
+- Must include: description of change, type of change, testing done
 - All CI checks green before merge
 - At least 1 approval from code owner
 - No unresolved review comments
@@ -71,13 +69,33 @@ SECURITY: CVE exposure fixed
 ## PR Description Template
 ```markdown
 ## Summary
-<!-- Describe what this PR does and why -->
+<!-- What this PR does and why -->
 
 ## Changes
-- [ ] Feature/fix description
+- [ ] Description of change
 - [ ] Tests added/updated
 
 ## Type of Change
+- [ ] feat / fix / refactor / test / docs / chore
+
+## Testing
+- [ ] Unit tests pass
+- [ ] Integration tests pass (if applicable)
+- [ ] Manual testing done (describe)
+
+## Checklist
+- [ ] No hardcoded secrets
+- [ ] Error handling is explicit
+- [ ] Linting passes
+- [ ] CHANGELOG updated (if user-facing)
+```
+
+## Commit Hygiene
+- One logical change per commit
+- Keep commits small and reviewable
+- Squash WIP commits before PR
+- Rebase onto target branch before merge (avoid merge commits when possible)
+- Write commit messages for the future reader — explain *why*, not just *what*
 - [ ] Bug fix (non-breaking)
 - [ ] New feature (non-breaking)
 - [ ] Breaking change

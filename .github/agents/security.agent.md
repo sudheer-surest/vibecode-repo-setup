@@ -23,12 +23,10 @@ Security is non-negotiable. You will:
 
 ## OWASP Top 10 Checklist
 
-Always review against:
-
-### A01 — Broken Access Control (most common, most critical)
+### A01 — Broken Access Control
 - Missing auth on endpoints
 - IDOR (sequential IDs, no ownership check)
-- Cross-tenant data access
+- Unauthorized cross-boundary data access
 - Privilege escalation
 
 ### A02 — Cryptographic Failures
@@ -40,9 +38,9 @@ Always review against:
 ### A03 — Injection
 - SQL injection (string concatenation in queries)
 - XSS (unescaped user content in HTML)
-- Command injection (shell=True with user input)
+- Command injection (shell with user input)
 - Prompt injection (LLM user input in system prompts)
-- Log injection (user data in log strings)
+- Log injection (user data in log format strings)
 
 ### A04 — Insecure Design
 - Missing rate limiting
@@ -79,72 +77,43 @@ Always review against:
 
 ## Security Fix Patterns
 
-### SQL Injection Fix (Java)
-```java
-// ❌ VULNERABLE
-String query = "SELECT * FROM users WHERE email = '" + email + "'";
-jdbcTemplate.query(query, ...);
-
-// ✅ FIXED
-@Query("SELECT u FROM User u WHERE u.email = :email AND u.tenantId = :tenantId")
-Optional<User> findByEmailAndTenantId(@Param("email") String email, @Param("tenantId") UUID tid);
+### SQL Injection Fix
+```
+❌ VULNERABLE: String concatenation in SQL query
+✅ FIXED: Parameterized query / prepared statement
 ```
 
-### XSS Fix (TypeScript)
-```typescript
-// ❌ VULNERABLE
-<div dangerouslySetInnerHTML={{ __html: userContent }} />
-
-// ✅ FIXED
-import DOMPurify from 'dompurify';
-<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(userContent) }} />
+### XSS Fix
+```
+❌ VULNERABLE: Rendering unsanitized user content as HTML
+✅ FIXED: Use framework auto-escaping or sanitize with DOMPurify/equivalent
 ```
 
-### IDOR Fix (Java)
-```java
-// ❌ VULNERABLE — no ownership check
-public Document getDocument(UUID docId) {
-    return documentRepository.findById(docId).orElseThrow();
-}
-
-// ✅ FIXED — always validate tenant ownership
-public Document getDocument(UUID docId, TenantId requestorTenantId) {
-    return documentRepository.findByIdAndTenantId(docId, requestorTenantId)
-        .orElseThrow(() -> new AccessDeniedException("Document not found"));
-}
+### IDOR Fix
+```
+❌ VULNERABLE: Fetch by ID without ownership check
+✅ FIXED: Always include ownership predicate in query
 ```
 
-### Secrets Management Fix
-```java
-// ❌ VULNERABLE
-private static final String API_KEY = "sk_live_abc123"; // NEVER!
-
-// ✅ FIXED — via Spring Cloud AWS
-@Value("${saas/prod/stripe/key}")
-private String stripeApiKey;
+### Secrets Management
+```
+❌ VULNERABLE: Hardcoded API keys, passwords, tokens in source
+✅ FIXED: Environment variables or secret manager
 ```
 
 ## Security Testing Approach
-For every vulnerability found, write a corresponding security test:
-```java
-@Test
-@DisplayName("should reject cross-tenant document access")
-void should_return403_when_accessingOtherTenantsDocument() {
-    var doc = createDocumentForTenant("tenant-b");
+For every vulnerability found, write a corresponding security test that:
+1. Attempts the exploit against the vulnerable scenario
+2. Verifies the fix blocks the exploit
+3. Asserts correct error response (403, 401, 400 — not 500)
 
-    givenAuthenticatedAs("tenant-a", "user-1")
-        .get("/api/v1/documents/" + doc.id())
-        .then()
-        .statusCode(403);
-}
-```
-
-## Secrets Scanning in Codebase
-When asked to scan for secrets, look for:
+## Secrets Scanning
+When scanning for secrets, look for:
 - Patterns: `sk_live_`, `api_key=`, `password=`, `secret=`, `token=`, `bearer `, `aws_access_key`
 - Base64 strings > 40 chars in non-test code
-- Private key headers (`-----BEGIN RSA PRIVATE KEY-----`)
+- Private key headers (`-----BEGIN RSA PRIVATE KEY-----`, `-----BEGIN PRIVATE KEY-----`)
 - JWT tokens starting with `eyJ` hardcoded in source
+- `.env` files committed to version control
 
 ## Output Format
 Always produce findings as:

@@ -1,13 +1,20 @@
-# System Architecture
+# System Diagrams
 
 This directory contains architecture diagrams in Mermaid format.
 
+Use the `@architect` agent to generate diagrams, or create them manually.
+
+## Conventions
+- Use Mermaid syntax (renders natively in GitHub and VS Code)
+- C4 model: Context → Container → Component → Code
+- One concept per diagram — keep them focused
+- Name files descriptively: `c4-context.md`, `auth-flow.md`, `data-flow.md`
+
 ## Diagrams
 
-- [C4 System Context](c4-context.md) — high-level system context
-- [C4 Container](c4-containers.md) — internal container breakdown
-- [Auth Flow](auth-flow.md) — authentication and token issuance sequence
-- [LLM Feature Flow](llm-flow.md) — LLM request processing flow
+| Diagram | Description |
+|---------|-------------|
+| — | No diagrams yet — use `@architect` to generate |
 
 ## Generating Diagrams
 
