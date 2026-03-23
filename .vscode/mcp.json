@@ -1,0 +1,52 @@
+{
+  "mcp": {
+    "servers": {
+      "github": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-github"],
+        "env": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_TOKEN}"
+        }
+      },
+      "jira": {
+        "command": "npx",
+        "args": ["-y", "mcp-server-jira"],
+        "env": {
+          "JIRA_HOST": "${env:JIRA_HOST}",
+          "JIRA_EMAIL": "${env:JIRA_EMAIL}",
+          "JIRA_API_TOKEN": "${env:JIRA_TOKEN}"
+        }
+      },
+      "sequential-thinking": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+      },
+      "filesystem": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "/Users/kkuma847/Desktop/vibecode-repo-setup"
+        ]
+      },
+      "playwright": {
+        "command": "npx",
+        "args": ["-y", "@playwright/mcp@latest"]
+      },
+      "postgres": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-postgres"],
+        "env": {
+          "POSTGRES_URL": "${env:LOCAL_DATABASE_URL}"
+        }
+      },
+      "aws-docs": {
+        "command": "uvx",
+        "args": ["awslabs.aws-documentation-mcp-server@latest"],
+        "env": {
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
+      }
+    }
+  }
+}

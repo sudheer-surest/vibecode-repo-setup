@@ -1,0 +1,58 @@
+{
+  "recommendations": [
+    // ─── Core ──────────────────────────────────────────────────────
+    "github.copilot",
+    "github.copilot-chat",
+    "eamodio.gitlens",
+    "mhutchie.git-graph",
+
+    // ─── TypeScript / JavaScript ───────────────────────────────────
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "bradlc.vscode-tailwindcss",
+    "dsznajder.es7-react-js-snippets",
+
+    // ─── Java ──────────────────────────────────────────────────────
+    "redhat.java",
+    "vscjava.vscode-java-debug",
+    "vscjava.vscode-java-test",
+    "vscjava.vscode-maven",
+    "vscjava.vscode-gradle",
+    "pivotal.vscode-spring-boot",
+    "vscjava.vscode-spring-initializr",
+
+    // ─── Python ────────────────────────────────────────────────────
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff",
+    "ms-python.debugpy",
+
+    // ─── Terraform / IaC ───────────────────────────────────────────
+    "hashicorp.terraform",
+    "hashicorp.hcl",
+
+    // ─── Docker / Containers ───────────────────────────────────────
+    "ms-azuretools.vscode-docker",
+    "ms-vscode-remote.remote-containers",
+
+    // ─── API / OpenAPI ─────────────────────────────────────────────
+    "42crunch.vscode-openapi",
+    "humao.rest-client",
+
+    // ─── Testing ───────────────────────────────────────────────────
+    "vitest.explorer",
+    "ms-playwright.playwright",
+
+    // ─── Markdown / Docs ───────────────────────────────────────────
+    "yzhang.markdown-all-in-one",
+    "bierner.mermaid-markdown-syntax-highlighting",
+    "davidanson.vscode-markdownlint",
+
+    // ─── Productivity ──────────────────────────────────────────────
+    "streetsidesoftware.code-spell-checker",
+    "gruntfuggly.todo-tree",
+    "usernamehw.errorlens",
+    "christian-kohler.path-intellisense",
+    "wayou.vscode-todo-highlight"
+  ]
+}

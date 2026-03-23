@@ -1,0 +1,164 @@
+name: CI — Mobile (React Native / Expo)
+
+on:
+  push:
+    branches: [main, "release/**"]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/ci-mobile.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-pr-title:
+    name: "Validate Jira Ticket in PR Title"
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Check PR title
+        run: |
+          if ! echo "${{ github.event.pull_request.title }}" | grep -qE '^[A-Z]+-[0-9]+:'; then
+            echo "❌ PR title must start with a Jira ticket ID"
+            exit 1
+          fi
+
+  lint-and-typecheck:
+    name: "Lint, Format & TypeScript"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - working-directory: apps/mobile
+        run: |
+          npm run lint
+          npm run format:check
+          npm run typecheck
+
+  secret-scan:
+    name: "Secret Scanning"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  unit-tests:
+    name: "Unit Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Run Jest unit tests
+        working-directory: apps/mobile
+        run: npx jest --coverage --ci --forceExit
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: mobile
+          directory: apps/mobile/coverage
+
+  dependency-audit:
+    name: "Dependency Security Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - working-directory: apps/mobile
+        run: npm audit --audit-level high
+
+  expo-build-check:
+    name: "Expo Build Verification"
+    needs: [unit-tests, lint-and-typecheck]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Install Expo CLI
+        run: npm install -g expo-cli eas-cli
+      - name: Check Expo config
+        working-directory: apps/mobile
+        run: npx expo-doctor
+      - name: Verify app builds (JS bundle only)
+        working-directory: apps/mobile
+        run: npx expo export --platform all --output-dir /tmp/expo-export
+
+  detox-e2e-ios:
+    name: "Detox E2E — iOS Simulator"
+    needs: [unit-tests]
+    runs-on: macos-14
+    if: github.ref == 'refs/heads/main' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: corretto
+      - run: npm ci
+      - name: Install Detox dependencies
+        run: brew tap wix/brew && brew install applesimutils
+      - name: Build Detox (iOS debug)
+        working-directory: apps/mobile
+        run: npx detox build -c ios.sim.debug
+      - name: Run Detox E2E tests
+        working-directory: apps/mobile
+        run: npx detox test -c ios.sim.debug --headless --record-videos failing
+      - name: Upload Detox artifacts
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: detox-artifacts-ios
+          path: apps/mobile/artifacts/
+          retention-days: 7
+
+  eas-update-staging:
+    name: "EAS OTA Update — Staging"
+    needs: [expo-build-check, detox-e2e-ios]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Publish EAS Update (OTA)
+        working-directory: apps/mobile
+        run: npx eas update --branch staging --message "${{ github.event.head_commit.message }}"
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

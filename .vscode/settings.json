@@ -1,0 +1,97 @@
+{
+  // ─── Editor ───────────────────────────────────────────────────────
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.rulers": [100],
+  "editor.tabSize": 2,
+
+  // ─── TypeScript ───────────────────────────────────────────────────
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "typescript.preferences.preferTypeOnlyAutoImports": true,
+
+  // ─── Java ─────────────────────────────────────────────────────────
+  "[java]": {
+    "editor.defaultFormatter": "redhat.java",
+    "editor.tabSize": 4
+  },
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.format.settings.url": ".vscode/java-style.xml",
+  "spring-boot.ls.checkJVM": true,
+
+  // ─── Python ───────────────────────────────────────────────────────
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "python.defaultInterpreterPath": "${workspaceFolder}/services/llm-service/.venv/bin/python",
+  "ruff.organizeImports": true,
+
+  // ─── Terraform ────────────────────────────────────────────────────
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2
+  },
+  "[terraform-vars]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true
+  },
+
+  // ─── File associations ────────────────────────────────────────────
+  "files.associations": {
+    "*.hcl": "terraform",
+    "*.tfvars": "terraform",
+    "*.agent.md": "markdown",
+    "*.prompt.md": "markdown",
+    "*.instructions.md": "markdown"
+  },
+
+  // ─── Search / Explorer ────────────────────────────────────────────
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/build": true,
+    "**/dist": true,
+    "**/target": true,
+    "**/.gradle": true,
+    "**/__pycache__": true,
+    "**/.venv": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.next/**": true,
+    "**/target/**": true,
+    "**/.gradle/**": true
+  },
+
+  // ─── GitHub Copilot ───────────────────────────────────────────────
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "github.copilot.chat.experimental.agentDesktop.enabled": true,
+  "chat.mcp.enabled": true,
+  "chat.agent.enabled": true,
+
+  // ─── Git ─────────────────────────────────────────────────────────
+  "git.branchProtection": ["main", "release/*"],
+  "git.mergeEditor": true,
+  "gitHistory.logLevel": "Info",
+
+  // ─── Terminal ─────────────────────────────────────────────────────
+  "terminal.integrated.defaultProfile.osx": "zsh",
+  "terminal.integrated.env.osx": {
+    "PROJECT_ROOT": "${workspaceFolder}"
+  }
+}
